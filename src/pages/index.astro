@@ -1,0 +1,83 @@
+---
+import Stage from '../layouts/Stage.astro';
+import Icon from '../components/Icon.astro';
+import { profile, featured } from '../data/site';
+import { looks, order } from '../data/looks';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const names = ['Venkat', ...featured.map((p) => p.title), 'Your turn'];
+---
+<Stage title={`${profile.name}: systems, security and AI`} description={`${profile.role}. ${profile.intro}`} look="opening">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="words" aria-hidden="true">
+    {names.map((n, i) => (
+      <span class="word" style={`--n:${n.length};color:${looks[order[i]].title};${i ? 'opacity:0' : ''}`}>{n}</span>
+    ))}
+  </div>
+  <canvas class="film" aria-hidden="true"></canvas>
+  <div class="pins" aria-hidden="true">
+    {featured.flatMap((p, i) => p.pins.map((q) => <span class="pin" data-shot={i + 1} data-at={q.at}><b class="glass" lang={q.lang}>{q.text}</b></span>))}
+  </div>
+
+  <main id="main">
+    <section class="shot left" id="s0">
+      <div class="hold">
+        <div class="note glass">
+          <h1>{profile.name}</h1>
+          <p>{profile.role}. {profile.intro}</p>
+          <div class="row">
+            <button class="btn when-calm" type="button" data-motion><Icon name="play" size={16} /> Play with motion</button>
+            <a class="btn when-live" href="#s1">Start the film <Icon name="down" size={18} /></a>
+            <a class="btn quiet" href={`${base}/work/`}>All projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {featured.map((p, i) => (
+      <section class={`shot ${i % 2 ? 'right' : 'left'}`} id={`s${i + 1}`} aria-labelledby={`t${i + 1}`}>
+        <div class="hold">
+          <div class="note glass">
+            <p class="slug">{p.setting}, {looks[p.slug].time}</p>
+            <h2 id={`t${i + 1}`} class="vh">{p.title}</h2>
+            <p class="big">{p.line}</p>
+            <div class="row">
+              <a class="btn" href={`${base}/work/${p.slug}/`} aria-label={`See how ${p.title} works`}>See how it works</a>
+              {p.live && <a class="btn quiet" href={p.live} target="_blank" rel="noopener">Try it <Icon name="external" size={16} /></a>}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="shot left" id="s6" aria-labelledby="t6">
+      <div class="hold">
+        <div class="note glass">
+          <h2 id="t6" class="big">The yellow seat is yours. What should we build?</h2>
+          <div class="row">
+            <a class="btn" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> Email me</a>
+            <a class="btn quiet" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn quiet" href={profile.github} target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="reel glass" aria-label="Scenes">
+    <div class="track">
+      <span class="reel-head" aria-hidden="true"></span>
+      {names.map((n, i) => (
+        <a href={`#s${i}`} style={`left:${(i / (names.length - 1)) * 100}%`} aria-label={i === 0 ? 'Opening' : i === names.length - 1 ? 'Contact' : n}>
+          <span>{looks[order[i]].time.replace('Next morning', '6 AM')}</span>
+        </a>
+      ))}
+    </div>
+  </nav>
+
+  <script>
+    const canvas = document.querySelector<HTMLCanvasElement>('.film')!;
+    import('../three/stage')
+      .then((m) => m.runFilm(canvas))
+      .catch(() => document.documentElement.classList.add('no-gl'));
+  </script>
+</Stage>

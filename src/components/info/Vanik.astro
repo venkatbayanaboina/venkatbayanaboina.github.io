@@ -1,0 +1,49 @@
+---
+// The worked example from the Vanik README.
+const steps = [
+  { te: 'టమాట రెండు కిలో 40', en: 'Tomato, two kilos, 40', item: 'Tomato', q: '2 kg × ₹40', r: 80 },
+  { te: 'ఉల్లిపాయ ఒక కిలో 30', en: 'Onion, one kilo, 30', item: 'Onion', q: '1 kg × ₹30', r: 30 },
+  { te: 'పచ్చిమిర్చి అర కిలో', en: 'Green chilli, half a kilo', ask: 'What is the rate?', te2: 'అరవై', en2: 'Sixty', item: 'Green chilli', q: '½ kg × ₹60', r: 30 },
+  { te: 'రమేష్ పేరు మీద', en: 'Put it on Ramesh’s name', done: true },
+];
+---
+<h2>Say it, and the bill writes itself</h2>
+<div class="talk" id="talk">
+  <ol class="says">
+    {steps.map((s) => (
+      <li>
+        <p class="bubble"><span lang="te">{s.te}</span><small>{s.en}</small></p>
+        {s.ask && <p class="bubble ai">{s.ask}</p>}
+        {s.te2 && <p class="bubble"><span lang="te">{s.te2}</span><small>{s.en2}</small></p>}
+      </li>
+    ))}
+  </ol>
+  <div class="bill" aria-live="polite">
+    <p class="bill-h">Bill</p>
+    {steps.filter((s) => s.item).map((s) => <p class="bill-r"><span>{s.item}<small>{s.q}</small></span><b>₹{s.r}</b></p>)}
+    <p class="bill-t"><span>Total</span><b>₹<span id="total">140</span></b></p>
+    <p class="stamp">On credit: Ramesh owes ₹140</p>
+  </div>
+</div>
+<button class="btn" type="button" id="say" hidden>Say the next line</button>
+<script>
+  const talk = document.getElementById('talk');
+  const btn = document.getElementById('say') as HTMLButtonElement | null;
+  if (talk && btn) {
+    const says = [...talk.querySelectorAll('.says li')];
+    const rows = [...talk.querySelectorAll('.bill-r')];
+    const total = document.getElementById('total')!;
+    const sums = [80, 110, 140, 140];
+    let n = 1;
+    const show = () => {
+      says.forEach((el, i) => el.classList.toggle('off', i >= n));
+      rows.forEach((el, i) => el.classList.toggle('off', i >= n));
+      talk.classList.toggle('open', n < 4);
+      total.textContent = String(sums[n - 1]);
+      btn.textContent = n < 4 ? 'Say the next line' : 'Start again';
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', () => ((n = n < 4 ? n + 1 : 1), show()));
+    show();
+  }
+</script>

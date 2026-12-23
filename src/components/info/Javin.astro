@@ -1,0 +1,26 @@
+---
+const lanes = [
+  { name: 'Disk', c: '#ffb21a', how: 'Saved first, then served in ranges.', why: 'Connection dropped? Pick up where you left off.', kind: 'disk' },
+  { name: 'Stream', c: '#12c2a9', how: 'Passed straight through, never stored.', why: 'Starts almost at once, for many receivers.', kind: 'none' },
+  { name: 'Buffered', c: '#ff5c7a', how: 'Kept in memory, spills to disk when large.', why: 'Quick for small files, safe for big ones.', kind: 'ram' },
+];
+---
+<h2>One file, three ways across the room</h2>
+<div class="lanes">
+  {lanes.map((l) => (
+    <div class="lane" style={`--c:${l.c}`}>
+      <h3>{l.name}</h3>
+      <svg viewBox="0 0 600 120" role="img" aria-label={`${l.name}: ${l.how}`}>
+        <rect x="6" y="34" width="74" height="50" rx="8" class="dev" /><path d="M0 92h86" class="dev-l" />
+        <path d="M92 60H480" class="wire" />
+        <path d="M480 60C510 60 505 26 536 26M480 60H536M480 60C510 60 505 94 536 94" class="wire" />
+        {[26, 60, 94].map((y) => <rect x="542" y={y - 15} width="18" height="30" rx="4" class="dev" />)}
+        {[0, 1, 2, 3].map((k) => <rect x="-9" y="-9" width="18" height="18" rx="4" class="pk" style={`animation-delay:${-k * 0.9}s`} />)}
+        {l.kind === 'disk' && <g class="mid"><path d="M262 38v44c0 8 38 8 38 0" /><rect x="250" y="32" width="100" height="56" rx="10" /><path d="M250 50h100M250 68h100" class="cut" /></g>}
+        {l.kind === 'ram' && <g class="mid open"><rect x="250" y="26" width="100" height="68" rx="14" /></g>}
+      </svg>
+      <div><p><strong>{l.how}</strong></p><p>{l.why}</p></div>
+    </div>
+  ))}
+</div>
+<p class="fine">The server picks the lane. File data travels over HTTPS inside the local network; Socket.IO only carries messages such as “ready” and “done”.</p>

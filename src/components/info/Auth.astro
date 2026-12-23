@@ -1,0 +1,32 @@
+---
+// Source: AutoAuth README design decisions. Bars are to scale: 400 ms is the full width.
+const bars = [
+  { name: 'Checking networks, before', ms: 400, t: 'about 400 ms', c: 'old' },
+  { name: 'Checking networks, now', ms: 50, t: 'about 50 ms', c: '' },
+  { name: 'Signing in', ms: 100, t: 'under 100 ms', c: '' },
+  { name: 'Checking you’re still online', ms: 20, t: 'under 20 ms', c: '' },
+];
+---
+<h2>The network check is now 8× faster</h2>
+<div class="race" id="race">
+  {bars.map((b) => (
+    <div class="race-row">
+      <h3>{b.name}</h3>
+      <div class="lane-t"><span class={b.c} style={`width:${b.ms / 4}%;--s:${b.ms * 5}ms`}></span><b style={`left:${b.ms / 4}%`} class={b.ms > 300 ? 'in' : ''}>{b.t}</b></div>
+    </div>
+  ))}
+</div>
+<button class="btn" type="button" id="run" hidden>Replay at 5× slow motion</button>
+<p class="fine">Bars are drawn to scale. Timings come from the project’s design notes.</p>
+<script>
+  const race = document.getElementById('race');
+  const run = document.getElementById('run') as HTMLButtonElement | null;
+  if (race && run) {
+    run.hidden = false;
+    run.addEventListener('click', () => {
+      race.classList.remove('go');
+      void race.offsetWidth;
+      race.classList.add('go');
+    });
+  }
+</script>

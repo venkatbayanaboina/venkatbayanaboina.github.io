@@ -1,0 +1,42 @@
+---
+// Source: research-rag-assistant README, 60-case benchmark. Hits: dense 32 / 48, hybrid 36 / 55.
+---
+<h2>Sixty questions. How many found the right page?</h2>
+<div class="rag" id="rag">
+  <div class="sheets" role="img" aria-label="55 of 60 questions found the right page">
+    {Array.from({ length: 60 }, (_, i) => <i class={i < 55 ? 'hit' : ''} style={`--d:${(i % 12) * 14}ms`}></i>)}
+  </div>
+  <div class="dials">
+    <p class="score"><strong id="hits">55</strong> of 60</p>
+    <fieldset>
+      <legend>Search with</legend>
+      <label><input type="radio" name="how" value="dense" /><span>Meaning only</span></label>
+      <label><input type="radio" name="how" value="hybrid" checked /><span>Meaning + keywords</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Look at</legend>
+      <label><input type="radio" name="top" value="1" /><span>First result</span></label>
+      <label><input type="radio" name="top" value="5" checked /><span>Top five</span></label>
+    </fieldset>
+    <p id="verdict" aria-live="polite">Adding keywords found 7 more. That gain is statistically significant.</p>
+  </div>
+</div>
+<p class="fine">Development set of 60 questions with AI-generated answer labels. A separate test written by people is still to come.</p>
+<script>
+  const rag = document.getElementById('rag');
+  if (rag) {
+    const data: Record<string, number> = { dense1: 32, dense5: 48, hybrid1: 36, hybrid5: 55 };
+    const sheets = rag.querySelector('.sheets')!;
+    const get = (n: string) => rag.querySelector<HTMLInputElement>(`input[name=${n}]:checked`)!.value;
+    rag.addEventListener('change', () => {
+      const n = data[get('how') + get('top')];
+      [...sheets.children].forEach((el, i) => el.classList.toggle('hit', i < n));
+      sheets.setAttribute('aria-label', `${n} of 60 questions found the right page`);
+      document.getElementById('hits')!.textContent = String(n);
+      document.getElementById('verdict')!.textContent =
+        get('top') === '5'
+          ? 'Adding keywords found 7 more. That gain is statistically significant.'
+          : 'Adding keywords found 4 more. That could still be chance.';
+    });
+  }
+</script>

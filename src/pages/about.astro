@@ -1,0 +1,54 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Stage from '../layouts/Stage.astro';
+import Icon from '../components/Icon.astro';
+import { credits, profile } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Add public/photo.jpg and it appears here.
+const hasPhoto = fs.existsSync(path.resolve('public', 'photo.jpg'));
+---
+<Stage title={`About ${profile.name}`} description={`${profile.role}. ${profile.intro}`} look="finale" page="about">
+  <main id="main" class="wrap page about">
+    <div class="who">
+      <div>
+        {hasPhoto && <img src={`${base}/photo.jpg`} alt={`Photo of ${profile.name}`} width="220" height="220" />}
+        <h1 class="h-xl">{profile.name}</h1>
+        <p class="lead">{profile.role}, from {profile.location}. {profile.intro}</p>
+      </div>
+      <canvas class="solo" aria-hidden="true"></canvas>
+    </div>
+    <section class="glass credits" aria-labelledby="cr">
+      <h2 id="cr" class="vh">Skills</h2>
+      <dl>
+        {credits.map((c) => (
+          <div><dt>{c.job}</dt><dd>{c.crew.map((x) => <span>{x}</span>)}</dd></div>
+        ))}
+      </dl>
+    </section>
+    <section class="end" aria-labelledby="ct">
+      <h2 id="ct" class="h-lg">Say hello</h2>
+      <div class="row">
+        <a class="btn" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> {profile.email}</a>
+        <button class="btn quiet" type="button" id="copy" data-copy={profile.email}>Copy email</button>
+        <a class="btn quiet" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn quiet" href={profile.github} target="_blank" rel="noopener">GitHub</a>
+        <a class="btn quiet" href={profile.leetcode} target="_blank" rel="noopener">LeetCode</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const c = document.querySelector<HTMLCanvasElement>('.solo')!;
+    import('../three/stage').then((m) => m.runSolo(c, 'opening')).catch(() => c.remove());
+    const b = document.getElementById('copy') as HTMLButtonElement;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = 'Email copied';
+      } catch {
+        b.textContent = 'Couldn’t copy. Select it instead';
+      }
+      setTimeout(() => (b.textContent = 'Copy email'), 2200);
+    });
+  </script>
+</Stage>

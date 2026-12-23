@@ -1,0 +1,29 @@
+---
+// Source: opspilot/docs/EXPERIMENT_RESULTS.md, four-way comparison, 55 runs per mode.
+const modes = [
+  { name: 'Fixed rules', known: 1, hard: 0.2, needless: 24, fixed: 100 },
+  { name: 'Always call a human', known: 1, hard: 0.96, needless: 0, fixed: 0 },
+  { name: 'AI, one question', known: 0.567, hard: 0.333, needless: 13, fixed: 32 },
+  { name: 'AI agent, many steps', known: 0.133, hard: 0.2, needless: 2, fixed: 0 },
+];
+const pc = (n: number) => Math.round(n * 100);
+---
+<h2>Rules were perfect, until the fault was a trap</h2>
+<p class="key"><i class="dot teal"></i> right call on 6 known faults <i class="dot orange"></i> right call on 5 hard cases <i class="sq"></i> one needless action</p>
+<div class="ops">
+  {modes.map((m) => (
+    <div class="ops-row">
+      <h3>{m.name}</h3>
+      <div class="rail" role="img" aria-label={`Right call on ${pc(m.known)}% of known faults and ${pc(m.hard)}% of hard cases`}>
+        <span class="span" style={`left:${Math.min(m.known, m.hard) * 100}%;width:${Math.abs(m.known - m.hard) * 100}%`}></span>
+        <b class={`teal ${m.known < m.hard ? 'under' : ''}`} style={`left:${m.known * 100}%`}>{pc(m.known)}%</b>
+        <b class={`orange ${m.known < m.hard ? '' : 'under'}`} style={`left:${m.hard * 100}%`}>{pc(m.hard)}%</b>
+      </div>
+      <div class="cost">
+        <span class="sqs" aria-hidden="true">{Array.from({ length: m.needless }, () => <i class="sq"></i>)}</span>
+        <p><strong>{m.needless}</strong> needless actions, <strong>{m.fixed}%</strong> of fixable faults recovered</p>
+      </div>
+    </div>
+  ))}
+</div>
+<p class="fine">55 test runs per row. Always calling a human scores well because it is the right answer to most hard cases, but it never fixes anything itself.</p>

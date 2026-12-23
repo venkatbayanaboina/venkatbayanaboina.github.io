@@ -1,0 +1,77 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/site';
+import { looks } from '../data/looks';
+
+interface Props {
+  title: string;
+  description: string;
+  look: string;
+  page?: 'projects' | 'about';
+}
+const { title, description, look, page } = Astro.props;
+const l = looks[look];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The Resume button appears by itself once public/resume.pdf exists.
+const hasResume = fs.existsSync(path.resolve('public', 'resume.pdf'));
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Motion follows the system setting until the visitor picks for themselves.
+      (() => {
+        const h = document.documentElement;
+        let pick = null;
+        try { pick = localStorage.getItem('motion'); } catch {}
+        h.classList.remove('no-js');
+        h.classList.toggle('calm', pick ? pick === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={l.sky[0]} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wdth,wght@75..125,300..800&display=swap" />
+  </head>
+  <body style={`--ink:${l.ink};--title:${l.title};--top:${l.sky[0]};--low:${l.sky[1]};--sun:${l.sun}`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="sky" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="mark glass" href={`${base}/`}>{profile.short} <span>{profile.name.split(' ').slice(1).join(' ')}</span></a>
+      <nav class="glass" aria-label="Main">
+        <a href={`${base}/work/`} aria-current={page === 'projects' ? 'page' : undefined}>Projects</a>
+        <a href={`${base}/about/`} aria-current={page === 'about' ? 'page' : undefined}>About</a>
+        {hasResume ? (
+          <a class="solid" href={`${base}/resume.pdf`} target="_blank" rel="noopener">Resume</a>
+        ) : (
+          <a class="solid" href={profile.github} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>
+        )}
+      </nav>
+    </header>
+    <slot />
+    <button class="motion glass" type="button" data-motion><span class="when-calm"><Icon name="play" size={15} /> Turn on motion</span><span class="when-live"><Icon name="pause" size={15} /> Pause motion</span></button>
+    <script>
+      document.querySelectorAll('[data-motion]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const calm = document.documentElement.classList.contains('calm');
+          try {
+            localStorage.setItem('motion', calm ? 'on' : 'off');
+          } catch {}
+          location.reload();
+        }),
+      );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+---
+import Stage from '../../layouts/Stage.astro';
+import Icon from '../../components/Icon.astro';
+import Ops from '../../components/info/Ops.astro';
+import Javin from '../../components/info/Javin.astro';
+import Vanik from '../../components/info/Vanik.astro';
+import Rag from '../../components/info/Rag.astro';
+import Auth from '../../components/info/Auth.astro';
+import { featured, profile } from '../../data/site';
+import { looks } from '../../data/looks';
+
+export function getStaticPaths() {
+  return featured.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: featured[(i + 1) % featured.length] } }));
+}
+const { p, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Stage title={`${p.title} by ${profile.name}`} description={p.line} look={p.slug} page="projects">
+  <main id="main" class="scene">
+    <section class="top">
+      <h1 class="word still" style={`--n:${p.title.length}`}>{p.title}</h1>
+      <canvas class="solo" data-set={p.slug} aria-hidden="true"></canvas>
+      <div class="note glass">
+        <p class="slug">{p.setting}, {looks[p.slug].time}</p>
+        <p class="big">{p.line}</p>
+        <div class="row">
+          {p.live && <a class="btn" href={p.live} target="_blank" rel="noopener">Try it <Icon name="external" size={16} /></a>}
+          <a class={`btn ${p.live ? 'quiet' : ''}`} href={p.repo} target="_blank" rel="noopener"><Icon name="github" size={18} /> Code</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <p class="lead">{p.problem}</p>
+      <div class="glass board">
+        {p.slug === 'opspilot' && <Ops />}
+        {p.slug === 'javin-share' && <Javin />}
+        {p.slug === 'vanik' && <Vanik />}
+        {p.slug === 'research-rag-assistant' && <Rag />}
+        {p.slug === 'autoauth' && <Auth />}
+      </div>
+      <div class="beats">
+        {p.beats.map((b) => <div><h3>{b.h}</h3><p>{b.t}</p></div>)}
+      </div>
+      <div class="ask">
+        <p><b>Ask me</b> {p.askMe}</p>
+        <p class="made">Made with {p.stack.join(', ')}</p>
+      </div>
+      <a class="next" href={`${base}/work/${next.slug}/`} style={`--a:${looks[next.slug].sky[0]};--b:${looks[next.slug].sky[1]};color:${looks[next.slug].ink}`}>
+        <span>Next: {next.setting.toLowerCase()}, {looks[next.slug].time}</span>
+        <strong>{next.title}</strong>
+        <Icon name="arrow" size={34} />
+      </a>
+    </section>
+  </main>
+  <script>
+    const c = document.querySelector<HTMLCanvasElement>('.solo')!;
+    import('../../three/stage')
+      .then((m) => m.runSolo(c, c.dataset.set!))
+      .catch(() => document.documentElement.classList.add('no-gl'));
+  </script>
+</Stage>
